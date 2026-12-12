@@ -4,11 +4,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { casoExtras, casoResumen } from "@/lib/lead/caso";
 import { classifyLead } from "@/lib/lead/classify";
 import {
-  OWNER_FRANCISCO,
   PRODUCT_LIST_ID,
   addToList,
   createDeal,
   getToken,
+  ownerFor,
   upsertContact,
 } from "@/lib/lead/hubspot";
 import { notifyLead, notifyLeadInBackground, type NotifyLeadInput } from "@/lib/lead/notify";
@@ -104,7 +104,7 @@ function buildContactProperties(body: LeadPayload): Record<string, string> {
     email: body.email,
     phone: body.telefono,
     company: body.empresa,
-    hubspot_owner_id: OWNER_FRANCISCO,
+    hubspot_owner_id: ownerFor(clasificacion.fuente),
     interes_del_producto: INTERES_DEL_PRODUCTO,
     tipo_de_origen: "Form landing",
     etapa_del_lead: "Interesado",
@@ -229,7 +229,8 @@ export async function POST(req: NextRequest) {
             ? `Cuéntanos tu caso · ${casoResumen(body.caso)}`
             : `Prioridad: ${prioridad} · Facturas: ${body.facturas_pendientes} · Cobrando: ${body.alguien_cobrando}`,
         },
-        !isNew
+        !isNew,
+        ownerFor(clasificar(body).fuente)
       ),
       addToList(token, contactId, PRODUCT_LIST_ID.Opera),
     ]);
