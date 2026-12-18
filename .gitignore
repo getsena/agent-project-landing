@@ -47,3 +47,6 @@ test-results/
 
 # Claude Code credentials (generado por workspace-template)
 .claude-credentials
+
+# claude code (configuración personal y plugins con alcance local)
+.claude/settings.local.json
