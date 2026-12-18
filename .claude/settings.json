@@ -1,5 +1,17 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/sena-claude.py\"",
+            "timeout": 300
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Edit|MultiEdit|Write|NotebookEdit|Bash",
@@ -11,5 +23,25 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "sena@sena": true,
+    "sena-web@sena": true,
+    "impeccable@impeccable": false,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": false,
+    "frontend-design@claude-plugins-official": false,
+    "superpowers@claude-plugins-official": false,
+    "impeccable@sena": true,
+    "ui-ux-pro-max@sena": true,
+    "frontend-design@sena": true
+  },
+  "extraKnownMarketplaces": {
+    "sena": {
+      "source": {
+        "source": "github",
+        "repo": "getsena/sena-claude"
+      },
+      "autoUpdate": true
+    }
   }
 }

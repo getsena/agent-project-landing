@@ -72,41 +72,29 @@ Todo contexto de proyecto vive en GitHub.
 | Estado de una feature | Issue de GitHub (comments) |
 | Plan de un work-item | Body del issue padre + sub-issues (tasks) |
 | Progreso de sesión | Comment en el issue activo |
-| Push mode del work-item | Comment del issue padre con tag `<!-- push-mode: on-pr/per-task/manual -->` |
 | Convenciones | Este `CLAUDE.md` + `.claude/rules/` |
 | Preferencias personales | `CLAUDE.local.md` (no commitear) |
 
-## Personalización del workspace
-
-Modelo **"workspace files inviolables"**: skills/rules/scripts del template se sobrescriben en cada `update`. Para personalizar, **copia el archivo con otro nombre** en lugar de editar el original. Skills/rules/MCPs propios del proyecto (no del template) se preservan intactos.
-
 ## Flujo estándar de trabajo
+
+Las skills y los agentes vienen de los plugins `sena` y `sena-web` (repo privado `getsena/sena-claude`). Se instalan solos al abrir el repo con Claude Code: la primera vez hay que ejecutar `/reload-plugins`. Para cambiarlos, PR a `sena-claude`, no copias aquí.
 
 ```
 Desarrollo:
-  /init → /plan → /apply → /test → /build → /review
-
-Deploy:
-  /secure → /deploy
+  /sena:empezar → /sena:planificar → /sena:construir → /sena:validar → /sena:revisar → /sena:cerrar
 
 Soporte:
-  /debug    — cuando /apply o /test fallan
-  /audit    — revisión OWASP profunda antes de mergear cambios sensibles
-  /pentest  — barrida completa de seguridad sobre todo el proyecto (periódico)
-  /sync     — cuando hay drift entre código y GitHub
-  /rollback — cuando un deploy rompe producción
-  /design   — cuando hay trabajo de UI/UX
-  /triage   — limpieza periódica de issues
+  /sena:depurar          — cuando algo falla
+  /sena:guardar-contexto — cuando aprendiste algo que debe durar
+  /sena:nota-brain       — cuando cambia lo que se ve en el sitio
 ```
+
+No hace falta escribir los comandos: Claude usa cada skill según el pedido, y delega el diseño, las animaciones y el código a los agentes de `sena-web`.
 
 **Reglas operativas para Claude:**
 
-1. Al arrancar sesión: `/init`
-2. Al cerrar sesión: `/build`
-3. Antes de cada deploy: `/secure` es obligatorio.
-4. Si el plan en GitHub no refleja el código: correr `/sync`.
-5. Aprendizajes que deben persistir: commitear al `CLAUDE.md`.
-6. **`no-edit-without-plan` (regla dura, enforced por hook).** Un hook `PreToolUse` (`.claude/scripts/no-edit-without-plan.sh`) bloquea Edit/Write/Bash-con-redirección cuando la rama actual es `dev`/`main`/`staging` o no tiene prefijo de work-item (`feature/*`, `fix/*`, `refactor/*`, `chore/*`, `hotfix/*`). El bloqueo es técnico, no convencional. Whitelist: `.claude/`, `CLAUDE.local.md`, `.gitignore`. Bypass de emergencia: `CLAUDE_ALLOW_DIRECT_EDIT=1`. Flujo correcto: `/plan` → `/apply` (crea rama) → editar.
-7. **Granularidad invariante:** una invocación de `/apply` = una task (STOP al terminar). Una invocación de `/build` = una task = un commit (si el diff abarca varias tasks, `/build` lo detecta y obliga a partir).
-8. **`/plan` crea N work-items de una vez** cuando el alcance abarca trabajos independientes. La rama la crea `/apply` al arrancar cada work-item, no `/plan`.
-9. **Ownership multi-dev:** `/apply` valida `assignees` y label `in-progress` antes de tomar un work-item. Si otro dev ya lo tomó, no se toca.
+1. Este repo es público: issues, commits y PR sin contexto interno.
+2. Antes de un PR: `yarn tsc`, `yarn lint` y `yarn build`.
+3. Si cambia lo que se ve en el sitio, una línea en `docs/producto/cambios.md` (ver su README). Al llegar a `dev` se copia sola a `sena-brain`.
+4. Aprendizajes que deben persistir: commitear al `CLAUDE.md` o a `.claude/rules/`.
+5. **`no-edit-without-plan` (regla dura, enforced por hook).** Un hook `PreToolUse` (`.claude/scripts/no-edit-without-plan.sh`) bloquea Edit/Write/Bash-con-redirección cuando la rama actual es `dev`/`main`/`staging` o no tiene prefijo de work-item (`feature/*`, `fix/*`, `refactor/*`, `chore/*`, `hotfix/*`). Whitelist: `.claude/`, `CLAUDE.local.md`, `.gitignore`. Bypass de emergencia: `CLAUDE_ALLOW_DIRECT_EDIT=1`. Flujo correcto: `/sena:planificar` → `/sena:construir` (crea rama) → editar.
